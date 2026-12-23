@@ -46,6 +46,7 @@ params:
   - name: maxdischargepower
     service: modbus/read?address=5627&type=input&encoding=uint16&scale=100&{modbus}
     fallback: true
+  - name: gridchargepower
   - name: capacity
     service: modbus/read?address=5638&type=input&encoding=uint16&scale=0.01&resulttype=float&{modbus}
     fallback: true
@@ -436,7 +437,7 @@ render: |
               type: writesingle
               decode: uint16
         - source: fallback
-          value: {{ .maxchargepower }} # configured value overrides the rating
+          value: {{ default .maxchargepower .gridchargepower }} # configured value overrides the rating
           fallback:
             {{- include "sungrow-bdc-rating" . | indent 10 }}
           set:
@@ -581,4 +582,5 @@ render: |
         type: input
         decode: uint16
       scale: 100 # 0.1 kW to W
+  gridchargepower: {{ .gridchargepower }} # W
   {{- end }}
